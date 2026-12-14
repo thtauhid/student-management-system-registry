@@ -7,6 +7,7 @@ import { balanceInfoFor } from "@/lib/queries";
 import { formatMoney } from "@/lib/format";
 import { StatusBadge } from "@/components/status-badge";
 import { EditProgrammeForm } from "@/components/programme-form";
+import { ActionDialog } from "@/components/action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -72,17 +73,35 @@ export default async function ProgrammeDetailPage({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        <Link href="/programmes" className="text-sm text-muted-foreground hover:underline">
-          ← All programmes
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{programme.name}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {programme.code} · Default fee {formatMoney(programme.defaultFee)} ·{" "}
-            {programme.durationYears ? `${programme.durationYears} ${programme.durationYears === 1 ? "year" : "years"}` : "—"}
-          </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-3">
+          <Link href="/programmes" className="text-sm text-muted-foreground hover:underline">
+            ← All programmes
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{programme.name}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {programme.code} · Default fee {formatMoney(programme.defaultFee)} ·{" "}
+              {programme.durationYears ? `${programme.durationYears} ${programme.durationYears === 1 ? "year" : "years"}` : "—"}
+            </p>
+          </div>
         </div>
+        <ActionDialog
+          title="Programme details"
+          description="Correct the code, name, default fee or duration. Changing the default fee only affects fees assigned afterwards."
+          triggerLabel="Edit programme details"
+          triggerVariant="outline"
+        >
+          <EditProgrammeForm
+            programme={{
+              id: programme.id,
+              code: programme.code,
+              name: programme.name,
+              defaultFee: programme.defaultFee.toString(),
+              durationYears: programme.durationYears,
+            }}
+          />
+        </ActionDialog>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -138,24 +157,6 @@ export default async function ProgrammeDetailPage({
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Programme details</CardTitle>
-          <CardDescription>Correct the code, name, default fee or duration. Changing the default fee only affects fees assigned afterwards.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EditProgrammeForm
-            programme={{
-              id: programme.id,
-              code: programme.code,
-              name: programme.name,
-              defaultFee: programme.defaultFee.toString(),
-              durationYears: programme.durationYears,
-            }}
-          />
-        </CardContent>
-      </Card>
 
       <Card>
         <CardHeader>

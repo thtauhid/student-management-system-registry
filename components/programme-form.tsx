@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionDialogClose } from "@/components/action-dialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Label } from "@/components/ui/label";
 
 export function ProgrammeForm() {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -35,6 +37,7 @@ export function ProgrammeForm() {
       return;
     }
     formEl.reset();
+    closeDialog();
     router.refresh();
   }
 
@@ -76,6 +79,7 @@ export interface EditableProgramme {
 /** Correct programme catalogue details (code, name, default fee, duration). */
 export function EditProgrammeForm({ programme }: { programme: EditableProgramme }) {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -101,6 +105,7 @@ export function EditProgrammeForm({ programme }: { programme: EditableProgramme 
       setError(typeof data?.error === "string" ? data.error : "Could not save changes.");
       return;
     }
+    closeDialog();
     router.refresh();
   }
 

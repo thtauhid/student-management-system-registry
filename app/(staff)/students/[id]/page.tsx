@@ -10,6 +10,7 @@ import { StatusChangeForm } from "@/components/status-change-form";
 import { EditStudentForm } from "@/components/student-form";
 import { LoginAdminForm } from "@/components/login-admin-form";
 import { AssignFeeForm, RecordPaymentForm } from "@/components/fee-forms";
+import { ActionDialog } from "@/components/action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -39,9 +40,13 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
           <Button variant="outline" asChild>
             <a href={`/api/exports/students/${student.id}/statement`}>Export statement CSV</a>
           </Button>
-          <Button asChild>
-            <Link href="#record-payment">Record payment</Link>
-          </Button>
+          <ActionDialog
+            title="Record payment"
+            description="Reference numbers must be unique."
+            triggerLabel="Record payment"
+          >
+            <RecordPaymentForm presetStudentId={student.id} />
+          </ActionDialog>
         </div>
       </div>
 
@@ -249,66 +254,65 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
             </CardContent>
           </Card>
 
-          <Card id="assign-fee">
-            <CardHeader>
-              <CardTitle>Assign fee</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <AssignFeeForm
-                presetStudentId={student.id}
-                defaultAmount={student.programme.defaultFee.toString()}
-                defaultDescription={`${student.programme.name} ${student.academicYear} tuition`}
-              />
-            </CardContent>
-          </Card>
-
-          <Card id="record-payment">
-            <CardHeader>
-              <CardTitle>Record payment</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <RecordPaymentForm presetStudentId={student.id} />
-            </CardContent>
-          </Card>
-
           <Card>
             <CardHeader>
-              <CardTitle>Edit record</CardTitle>
-              <CardDescription>Correct name, email, date of birth, programme or academic year. The Student ID never changes; status is changed below with a reason.</CardDescription>
+              <CardTitle>Actions</CardTitle>
+              <CardDescription>Fees, record corrections, enrolment status, and login management.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <EditStudentForm
-                student={{
-                  id: student.id,
-                  fullName: student.fullName,
-                  email: student.email,
-                  dateOfBirth: student.dateOfBirth.toISOString().slice(0, 10),
-                  programmeId: student.programmeId,
-                  academicYear: student.academicYear,
-                }}
-                programmes={programmes.map((p) => ({ id: p.id, code: p.code, name: p.name, defaultFee: p.defaultFee.toString() }))}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Enrolment</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <StatusChangeForm studentId={student.id} currentStatus={student.enrolmentStatus} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Student login</CardTitle>
-              <CardDescription>
-                {student.user ? "Resetting the password takes effect immediately; existing sessions are not revoked (stateless tokens)." : "This student does not have a login yet."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <LoginAdminForm studentId={student.id} mode={student.user ? "reset" : "create"} />
+            <CardContent className="flex flex-col gap-2">
+              <ActionDialog
+                title="Assign fee"
+                description={`Defaults to the programme fee (${formatMoney(student.programme.defaultFee)}). Assigning the same fee twice is rejected.`}
+                triggerLabel="Assign fee"
+                triggerClassName="w-full"
+              >
+                <AssignFeeForm
+                  presetStudentId={student.id}
+                  defaultAmount={student.programme.defaultFee.toString()}
+                  defaultDescription={`${student.programme.name} ${student.academicYear} tuition`}
+                />
+              </ActionDialog>
+              <ActionDialog
+                title="Edit record"
+                description="Correct name, email, date of birth, programme or academic year. The Student ID never changes; status is changed separately with a reason."
+                triggerLabel="Edit record"
+                triggerVariant="outline"
+                triggerClassName="w-full"
+              >
+                <EditStudentForm
+                  student={{
+                    id: student.id,
+                    fullName: student.fullName,
+                    email: student.email,
+                    dateOfBirth: student.dateOfBirth.toISOString().slice(0, 10),
+                    programmeId: student.programmeId,
+                    academicYear: student.academicYear,
+                  }}
+                  programmes={programmes.map((p) => ({ id: p.id, code: p.code, name: p.name, defaultFee: p.defaultFee.toString() }))}
+                />
+              </ActionDialog>
+              <ActionDialog
+                title="Change enrolment status"
+                description={`Current status: ${student.enrolmentStatus}. The change and reason are stored in the status history.`}
+                triggerLabel="Change status"
+                triggerVariant="outline"
+                triggerClassName="w-full"
+              >
+                <StatusChangeForm studentId={student.id} currentStatus={student.enrolmentStatus} />
+              </ActionDialog>
+              <ActionDialog
+                title={student.user ? "Reset password" : "Create login"}
+                description={
+                  student.user
+                    ? "Resetting the password takes effect immediately; existing sessions are not revoked (stateless tokens)."
+                    : "This student does not have a login yet — create one with an initial password."
+                }
+                triggerLabel={student.user ? "Reset password" : "Create login"}
+                triggerVariant="outline"
+                triggerClassName="w-full"
+              >
+                <LoginAdminForm studentId={student.id} mode={student.user ? "reset" : "create"} />
+              </ActionDialog>
             </CardContent>
           </Card>
         </div>

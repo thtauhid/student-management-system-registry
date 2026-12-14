@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionDialogClose } from "@/components/action-dialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ const STATUSES = ["Enrolled", "Deferred", "Withdrawn", "Completed"] as const;
 
 export function StatusChangeForm({ studentId, currentStatus }: { studentId: string; currentStatus: string }) {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -36,6 +38,7 @@ export function StatusChangeForm({ studentId, currentStatus }: { studentId: stri
       setError(typeof data?.error === "string" ? data.error : "Could not change status.");
       return;
     }
+    closeDialog();
     router.refresh();
   }
 

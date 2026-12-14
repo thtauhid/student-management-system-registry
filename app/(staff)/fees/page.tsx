@@ -5,6 +5,7 @@ import { listStudents, listProgrammes, balanceInfoFor, type BalanceInfo } from "
 import { formatMoney, formatDate } from "@/lib/format";
 import { AssignFeeForm, RecordPaymentForm } from "@/components/fee-forms";
 import { BulkAssignFeeForm, BulkPaymentForm } from "@/components/bulk-fee-forms";
+import { ActionDialog } from "@/components/action-dialog";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,12 +101,40 @@ export default async function FeesPage({
           <h1 className="text-2xl font-bold tracking-tight">Fees &amp; Payments</h1>
           <p className="mt-1 text-sm text-muted-foreground">Outstanding balances across all students, updated in real time.</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" asChild>
+        <div className="flex flex-wrap justify-end gap-2">
+          <ActionDialog
+            title="Assign a fee"
+            description="Defaults to the student's programme fee once a student is chosen. Assigning the same fee twice is rejected."
+            triggerLabel="Assign fee"
+          >
+            <AssignFeeForm students={studentOptions} />
+          </ActionDialog>
+          <ActionDialog
+            title="Record a payment"
+            description="Reference numbers must be unique."
+            triggerLabel="Record payment"
+            triggerVariant="outline"
+          >
+            <RecordPaymentForm students={studentOptions} />
+          </ActionDialog>
+          <ActionDialog
+            title="Assign fees in bulk (whole cohort)"
+            description="Applies to all students in the selected programme and academic year. Students who already have this fee are skipped."
+            triggerLabel="Bulk assign fees"
+            triggerVariant="outline"
+          >
+            <BulkAssignFeeForm programmes={bulkProgrammes} />
+          </ActionDialog>
+          <ActionDialog
+            title="Record payments in bulk (whole cohort)"
+            description="Applies to all students in the selected programme and academic year. Paid-in-full students and duplicate references are skipped."
+            triggerLabel="Bulk payments"
+            triggerVariant="outline"
+          >
+            <BulkPaymentForm programmes={bulkProgrammes} />
+          </ActionDialog>
+          <Button variant="ghost" asChild>
             <a href="/api/exports/payments">Export payments CSV</a>
-          </Button>
-          <Button asChild>
-            <Link href="#record-payment">Record payment</Link>
           </Button>
         </div>
       </div>
@@ -261,47 +290,6 @@ export default async function FeesPage({
         </CardContent>
       </Card>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card id="assign-fee">
-          <CardHeader>
-            <CardTitle>Assign a fee</CardTitle>
-            <CardDescription>Defaults to the student&apos;s programme fee. Assigning the same fee twice is rejected.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AssignFeeForm students={studentOptions} />
-          </CardContent>
-        </Card>
-        <Card id="record-payment">
-          <CardHeader>
-            <CardTitle>Record a payment</CardTitle>
-            <CardDescription>Reference numbers must be unique.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <RecordPaymentForm students={studentOptions} />
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Assign fees in bulk (whole cohort)</CardTitle>
-            <CardDescription>Applies to all students in the selected programme.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BulkAssignFeeForm programmes={bulkProgrammes} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Record payments in bulk (whole cohort)</CardTitle>
-            <CardDescription>Applies to all students in the selected programme.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BulkPaymentForm programmes={bulkProgrammes} />
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }

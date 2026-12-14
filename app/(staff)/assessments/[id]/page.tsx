@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { classify } from "@/lib/classify";
 import { EditAssessmentForm } from "@/components/assessment-form";
+import { ActionDialog } from "@/components/action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,9 +47,24 @@ export default async function AssessmentDetailPage({ params }: { params: Promise
             {assessment.module} · Deadline {formatDateTime(assessment.deadline)} · {assessment.submissions.length} of {allStudents.length} students have submitted
           </p>
         </div>
-        <Button variant="outline" asChild>
-          <a href="/api/exports/submissions">Export submissions CSV</a>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <ActionDialog
+            title="Edit assessment"
+            description="Correct the title or module, or move the deadline. Late flags on work already turned in do not change."
+            triggerLabel="Edit assessment"
+            triggerVariant="outline"
+          >
+            <EditAssessmentForm
+              assessmentId={assessment.id}
+              currentTitle={assessment.title}
+              currentModule={assessment.module}
+              currentDeadline={assessment.deadline.toISOString()}
+            />
+          </ActionDialog>
+          <Button variant="outline" asChild>
+            <a href="/api/exports/submissions">Export submissions CSV</a>
+          </Button>
+        </div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -155,21 +171,6 @@ export default async function AssessmentDetailPage({ params }: { params: Promise
         </div>
 
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Edit assessment</CardTitle>
-              <CardDescription>Correct the title or module, or move the deadline. Late flags on work already turned in do not change.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <EditAssessmentForm
-                assessmentId={assessment.id}
-                currentTitle={assessment.title}
-                currentModule={assessment.module}
-                currentDeadline={assessment.deadline.toISOString()}
-              />
-            </CardContent>
-          </Card>
-
           <Card>
             <CardHeader>
               <CardTitle>Grading queue</CardTitle>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionDialogClose } from "@/components/action-dialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,7 @@ export function AssignFeeForm({
   defaultDescription?: string;
 }) {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [amount, setAmount] = useState(defaultAmount ?? "");
@@ -80,6 +82,7 @@ export function AssignFeeForm({
       setError(typeof data?.error === "string" ? data.error : "Could not assign fee.");
       return;
     }
+    closeDialog();
     router.refresh();
   }
 
@@ -121,6 +124,7 @@ export function RecordPaymentForm({
   presetStudentId?: string;
 }) {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -148,6 +152,7 @@ export function RecordPaymentForm({
       return;
     }
     formEl.reset();
+    closeDialog();
     router.refresh();
   }
 

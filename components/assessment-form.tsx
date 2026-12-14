@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionDialogClose } from "@/components/action-dialog";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Label } from "@/components/ui/label";
 
 export function CreateAssessmentForm() {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -33,6 +35,7 @@ export function CreateAssessmentForm() {
       return;
     }
     formEl.reset();
+    closeDialog();
     router.refresh();
   }
 
@@ -71,6 +74,7 @@ export function EditAssessmentForm({
   currentDeadline: string;
 }) {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // datetime-local value (no timezone suffix) in the browser's local time.
@@ -98,6 +102,7 @@ export function EditAssessmentForm({
       setError(typeof data?.error === "string" ? data.error : "Could not save assessment.");
       return;
     }
+    closeDialog();
     router.refresh();
   }
 

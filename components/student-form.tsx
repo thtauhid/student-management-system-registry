@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionDialogClose } from "@/components/action-dialog";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ const STATUSES = ["Enrolled", "Deferred", "Withdrawn", "Completed"] as const;
 
 export function StudentForm({ programmes }: { programmes: ProgrammeOption[] }) {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [createLogin, setCreateLogin] = useState(true);
@@ -57,6 +59,7 @@ export function StudentForm({ programmes }: { programmes: ProgrammeOption[] }) {
     }
     const data = await response.json();
     router.push(`/students/${data.student.id}`);
+    closeDialog();
     router.refresh();
   }
 
@@ -170,6 +173,7 @@ export function EditStudentForm({
   programmes: ProgrammeOption[];
 }) {
   const router = useRouter();
+  const closeDialog = useActionDialogClose();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -195,6 +199,7 @@ export function EditStudentForm({
       setError(typeof data?.error === "string" ? data.error : "Could not save changes.");
       return;
     }
+    closeDialog();
     router.refresh();
   }
 

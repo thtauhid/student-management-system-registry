@@ -4,9 +4,10 @@ import { db } from "@/lib/db";
 import { currentTime } from "@/lib/time";
 import { formatDateTime } from "@/lib/format";
 import { CreateAssessmentForm } from "@/components/assessment-form";
+import { ActionDialog } from "@/components/action-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const metadata: Metadata = { title: "Assessments — Registry" };
@@ -30,12 +31,21 @@ export default async function AssessmentsPage() {
             Coursework students submit against. Submissions stay open after the deadline and are flagged as late.
           </p>
         </div>
-        <Button variant="outline" asChild>
-          <a href="/api/exports/submissions">Export submissions CSV</a>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <ActionDialog
+            title="Create assessment"
+            description="Students will see it immediately under Submit Work."
+            triggerLabel="Create assessment"
+          >
+            <CreateAssessmentForm />
+          </ActionDialog>
+          <Button variant="outline" asChild>
+            <a href="/api/exports/submissions">Export submissions CSV</a>
+          </Button>
+        </div>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <>
         <Card>
           <CardHeader>
             <CardTitle>All assessments</CardTitle>
@@ -92,17 +102,7 @@ export default async function AssessmentsPage() {
             </Table>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Create assessment</CardTitle>
-            <CardDescription>Students will see it immediately under Submit Work.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CreateAssessmentForm />
-          </CardContent>
-        </Card>
-      </div>
+      </>
     </div>
   );
 }

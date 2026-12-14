@@ -1,0 +1,23 @@
+# dependencies / build
+node_modules/
+.next/
+out/
+
+# env — never commit credentials (keep the example template only)
+.env
+.env.*
+!.env.example
+
+# uploaded submission files (live in UPLOAD_DIR, never in git)
+uploads/
+
+# local tooling / OS
+*.log
+.DS_Store
+
+# Local-only files — never committed or pushed to GitHub:
+# - assessment PDF (footer: "Do not distribute")
+# - internal planning/AI notes (.md files kept on this machine only)
+/*.pdf
+/PLAN.md
+/AI_LOG.md

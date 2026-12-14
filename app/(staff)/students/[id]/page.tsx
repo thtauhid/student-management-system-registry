@@ -212,18 +212,22 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
               <CardDescription>Every enrolment status change, with the reason recorded by staff.</CardDescription>
             </CardHeader>
             <CardContent>
-              <ol className="relative ml-2 space-y-5 border-l pl-6">
-                {student.statusHistory.map((entry) => (
-                  <li key={entry.id} className="relative">
-                    <span className="absolute -left-[29px] top-1 h-3 w-3 rounded-full border-2 border-primary bg-background" aria-hidden />
-                    <p className="font-medium">
-                      {entry.fromStatus ? `${entry.fromStatus} → ${entry.toStatus}` : `Initial status: ${entry.toStatus}`}
-                    </p>
-                    {entry.reason && <p className="text-sm text-muted-foreground">{entry.reason}</p>}
-                    <p className="text-xs text-muted-foreground">{formatDateTime(entry.changedAt)}</p>
-                  </li>
-                ))}
-              </ol>
+              {student.statusHistory.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No status changes recorded yet.</p>
+              ) : (
+                <ol className="relative ml-2 space-y-5 border-l pl-6">
+                  {student.statusHistory.map((entry) => (
+                    <li key={entry.id} className="relative">
+                      <span className="absolute -left-[29px] top-1 h-3 w-3 rounded-full border-2 border-primary bg-background" aria-hidden />
+                      <p className="font-medium">
+                        {entry.fromStatus ? `${entry.fromStatus} → ${entry.toStatus}` : `Initial status: ${entry.toStatus}`}
+                      </p>
+                      {entry.reason && <p className="text-sm text-muted-foreground">{entry.reason}</p>}
+                      <p className="text-xs text-muted-foreground">{formatDateTime(entry.changedAt)}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </CardContent>
           </Card>
         </div>

@@ -102,16 +102,16 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
                           <Badge variant="outline" className="ml-2 border-emerald-200 bg-emerald-50 text-emerald-700">Current</Badge>
                         )}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="min-w-[160px] whitespace-normal">
                         <a
                           href={`/api/submissions/${submission.id}/file?version=${version.id}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-medium text-primary hover:underline"
+                          className="break-words font-medium text-primary hover:underline"
                         >
                           {version.fileName}
                         </a>
-                        <span className="block text-xs text-muted-foreground">{version.mimeType}</span>
+                        <span className="block text-xs text-muted-foreground break-all">{version.mimeType}</span>
                       </TableCell>
                       <TableCell className="whitespace-nowrap">{formatDateTime(version.submittedAt)}</TableCell>
                       <TableCell className="tabular-nums">{formatSize(version.fileSize)}</TableCell>

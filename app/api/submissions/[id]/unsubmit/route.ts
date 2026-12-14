@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { errorResponse, requireStudent } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
+import { deleteUpload } from "@/lib/storage";
 
 /**
  * Withdraw the latest submitted version (Classroom-style Unsubmit).
@@ -28,6 +29,7 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/submission
   } else {
     await db.submissionVersion.delete({ where: { id: latest.id } });
   }
+  await deleteUpload(latest.storagePath);
 
   await logAudit(
     auth.user,

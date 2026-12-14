@@ -80,7 +80,7 @@ export default async function ProgrammeDetailPage({
           <h1 className="text-2xl font-bold tracking-tight">{programme.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {programme.code} · Default fee {formatMoney(programme.defaultFee)} ·{" "}
-            {programme.durationYears ? `${programme.durationYears} years` : "—"}
+            {programme.durationYears ? `${programme.durationYears} ${programme.durationYears === 1 ? "year" : "years"}` : "—"}
           </p>
         </div>
       </div>

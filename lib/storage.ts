@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, writeFile, readFile, stat } from "node:fs/promises";
+import { mkdir, writeFile, readFile, stat, rm } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 
@@ -43,5 +43,15 @@ export async function uploadExists(storageName: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+/** Remove a stored upload (e.g. when a submission version is unsubmitted). */
+export async function deleteUpload(storageName: string): Promise<void> {
+  try {
+    await rm(storedFilePath(storageName), { force: true });
+  } catch {
+    // Best-effort cleanup: a missing or unremovable file must not fail the
+    // unsubmit that already succeeded in the database.
   }
 }

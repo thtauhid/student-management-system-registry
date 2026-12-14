@@ -141,7 +141,7 @@ tests/            Vitest unit tests
 
 ## How AI was used
 
-This project was built with an AI coding agent (Claude-based, via OpenCode) as the primary
+This project was built with an AI coding agent (via OpenCode) as the primary
 pair-programming tool, with the developer directing scope, design, and approvals at each stage:
 
 - **Planning** — the agent extracted the assessment PDF, mapped requirements to the scoring

@@ -51,7 +51,7 @@ export default async function ProgrammesPage() {
                       <Link href={`/programmes/${p.id}`} className="hover:underline">{p.name}</Link>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{formatMoney(p.defaultFee)}</TableCell>
-                    <TableCell>{p.durationYears ? `${p.durationYears} years` : "—"}</TableCell>
+                    <TableCell>{p.durationYears ? `${p.durationYears} ${p.durationYears === 1 ? "year" : "years"}` : "—"}</TableCell>
                     <TableCell className="text-right tabular-nums">{p._count.students}</TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="sm" asChild>

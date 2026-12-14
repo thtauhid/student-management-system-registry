@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { classify } from "@/lib/classify";
 import { StatusBadge } from "@/components/status-badge";
+import { GradeSaveForm, PublishToggleButton } from "@/components/grade-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -145,33 +146,44 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
             <CardHeader>
               <CardTitle>Grade</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {submission.grade ? (
-                <>
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl font-extrabold tracking-tight">
-                      {submission.grade.score}
-                      <span className="text-sm font-medium text-muted-foreground">/100</span>
-                    </span>
-                    {classificationBadge(submission.grade.score)}
-                  </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-3xl font-extrabold tracking-tight">
+                    {submission.grade.score}
+                    <span className="text-sm font-medium text-muted-foreground">/100</span>
+                  </span>
+                  {classificationBadge(submission.grade.score)}
                   {submission.grade.published ? (
                     <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">Published</Badge>
                   ) : (
                     <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-800">Withheld from student</Badge>
                   )}
-                  <p className="text-sm text-muted-foreground">
-                    Manage this grade (edit, publish, withhold) from the Results page.
-                  </p>
-                </>
+                </div>
               ) : (
-                <>
-                  <p className="text-sm text-muted-foreground">No grade entered yet.</p>
-                  <Button className="w-full" asChild>
-                    <Link href={`/results?assessmentId=${submission.assessment.id}`}>Enter grade</Link>
-                  </Button>
-                </>
+                <p className="text-sm text-muted-foreground">No grade entered yet — enter one below.</p>
               )}
+              <div className="border-t pt-4">
+                <GradeSaveForm
+                  assessmentId={submission.assessmentId}
+                  studentId={submission.studentId}
+                  studentName={submission.student.fullName}
+                  initialScore={submission.grade?.score ?? null}
+                />
+              </div>
+              {submission.grade && (
+                <div className="flex items-center justify-between border-t pt-4">
+                  <span className="text-sm text-muted-foreground">Student visibility</span>
+                  <PublishToggleButton
+                    assessmentId={submission.assessmentId}
+                    studentId={submission.studentId}
+                    published={submission.grade.published}
+                  />
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Saving a grade does not publish it — use the visibility toggle above (or bulk-publish from Results).
+              </p>
             </CardContent>
           </Card>
 

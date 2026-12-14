@@ -147,3 +147,105 @@ export function StudentForm({ programmes }: { programmes: ProgrammeOption[] }) {
     </form>
   );
 }
+
+export interface EditableStudent {
+  id: string;
+  fullName: string;
+  email: string;
+  /** YYYY-MM-DD */
+  dateOfBirth: string;
+  programmeId: string;
+  academicYear: number;
+}
+
+/**
+ * Correct a student's record after enrolment. Status changes stay on the
+ * dedicated status endpoint (with history); the Student ID never changes.
+ */
+export function EditStudentForm({
+  student,
+  programmes,
+}: {
+  student: EditableStudent;
+  programmes: ProgrammeOption[];
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    const form = new FormData(event.currentTarget);
+    const response = await fetch(`/api/students/${student.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: form.get("fullName"),
+        email: form.get("email"),
+        dateOfBirth: form.get("dateOfBirth"),
+        programmeId: form.get("programmeId"),
+        academicYear: Number(form.get("academicYear")),
+      }),
+    }).catch(() => null);
+    setBusy(false);
+    if (!response?.ok) {
+      const data = await response?.json().catch(() => ({}));
+      setError(typeof data?.error === "string" ? data.error : "Could not save changes.");
+      return;
+    }
+    router.refresh();
+  }
+
+  return (
+    /* key remounts the uncontrolled inputs after a save + refresh, so the
+       defaultValues cannot go stale (same pattern as the deadline form). */
+    <form
+      key={`${student.fullName}|${student.email}|${student.dateOfBirth}|${student.programmeId}|${student.academicYear}`}
+      onSubmit={onSubmit}
+      className="space-y-4"
+    >
+      {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+      <div className="space-y-2">
+        <Label htmlFor="edit-fullName">Full name</Label>
+        <Input id="edit-fullName" name="fullName" autoComplete="name" required defaultValue={student.fullName} />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="edit-email">Email</Label>
+        <Input id="edit-email" name="email" type="email" autoComplete="email" required defaultValue={student.email} aria-describedby="edit-email-help" />
+        <p id="edit-email-help" className="text-xs text-muted-foreground">
+          Must be unique. If this student has a login, it moves to the new email address too.
+        </p>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="edit-dateOfBirth">Date of birth</Label>
+        <Input id="edit-dateOfBirth" name="dateOfBirth" type="date" required defaultValue={student.dateOfBirth} />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="edit-programmeId">Programme</Label>
+        <Select key={student.programmeId} name="programmeId" required defaultValue={student.programmeId}>
+          <SelectTrigger id="edit-programmeId">
+            <SelectValue placeholder="Choose a programme" />
+          </SelectTrigger>
+          <SelectContent>
+            {programmes.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name} — {formatMoney(p.defaultFee)}/year
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">Existing fee charges keep the programme they were assigned under.</p>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="edit-academicYear">Academic year</Label>
+        <Input id="edit-academicYear" name="academicYear" type="number" min={2000} max={2100} required defaultValue={student.academicYear} aria-describedby="edit-year-help" />
+        <p id="edit-year-help" className="text-xs text-muted-foreground">The student&apos;s ID stays the same — IDs are never reissued.</p>
+      </div>
+      <Button type="submit" variant="outline" className="w-full" disabled={busy}>
+        {busy ? "Saving…" : "Save changes"}
+      </Button>
+    </form>
+  );
+}

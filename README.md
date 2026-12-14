@@ -54,14 +54,18 @@ Never commit a real `.env` — only `.env.example` is tracked.
 - **Students** — create records with an auto-generated Student ID (`SMS-2026-0007`), search by
   name/ID/email, filter by programme and status, and open a detail page covering profile,
   charges/payments with live balance, submissions/results, and a full status-change history.
-  Staff can change enrolment status (with a recorded reason), create the student's login
-  account at enrolment, and reset passwords later.
-- **Programmes** — catalogue with code, name, and the default fee used when assigning fees.
+  Staff can correct a record (name, email, date of birth, programme, academic year — the
+  Student ID never changes, and a linked login's email moves with the record), change
+  enrolment status (with a recorded reason), create the student's login account at
+  enrolment, and reset passwords later.
+- **Programmes** — catalogue with code, name, and the default fee used when assigning fees;
+  each programme page shows its students/balances and lets staff correct the code, name,
+  default fee or duration (fee changes only affect fees assigned afterwards).
 - **Fees & Payments** — assign a fee (defaults to the programme fee; duplicates are rejected),
   record payments by reference number (duplicates rejected), and see a live ledger per student.
   Balances are always computed from charges − payments, never stored.
 - **Assessments** — create assessments (title, module, deadline), track submission progress,
-  edit deadlines, and see per-student submission status (on time / late / not submitted).
+  edit the title, module or deadline, and see per-student submission status (on time / late / not submitted).
 - **Results** — enter a 0–100 grade per submitted student, see the derived classification
   (Distinction ≥70, Merit ≥60, Pass ≥40, otherwise Not passed), then publish or withhold
   **per student**, or bulk-publish an assessment and withhold individuals afterwards.

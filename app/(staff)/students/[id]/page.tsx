@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertCircle } from "lucide-react";
-import { getStudentDetail, balanceInfoFor } from "@/lib/queries";
+import { getStudentDetail, balanceInfoFor, listProgrammes } from "@/lib/queries";
 import { formatMoney, formatDate, formatDateTime } from "@/lib/format";
 import { classify } from "@/lib/classify";
 import { StatusBadge } from "@/components/status-badge";
 import { StatusChangeForm } from "@/components/status-change-form";
+import { EditStudentForm } from "@/components/student-form";
 import { LoginAdminForm } from "@/components/login-admin-form";
 import { AssignFeeForm, RecordPaymentForm } from "@/components/fee-forms";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
   const student = await getStudentDetail(id);
   if (!student) notFound();
 
+  const programmes = await listProgrammes();
   const info = balanceInfoFor(student);
 
   return (
@@ -253,6 +255,26 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
             </CardHeader>
             <CardContent>
               <RecordPaymentForm presetStudentId={student.id} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Edit record</CardTitle>
+              <CardDescription>Correct name, email, date of birth, programme or academic year. The Student ID never changes; status is changed below with a reason.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <EditStudentForm
+                student={{
+                  id: student.id,
+                  fullName: student.fullName,
+                  email: student.email,
+                  dateOfBirth: student.dateOfBirth.toISOString().slice(0, 10),
+                  programmeId: student.programmeId,
+                  academicYear: student.academicYear,
+                }}
+                programmes={programmes.map((p) => ({ id: p.id, code: p.code, name: p.name, defaultFee: p.defaultFee.toString() }))}
+              />
             </CardContent>
           </Card>
 

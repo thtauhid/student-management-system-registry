@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { classify } from "@/lib/classify";
-import { EditDeadlineForm } from "@/components/assessment-form";
+import { EditAssessmentForm } from "@/components/assessment-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,10 +157,16 @@ export default async function AssessmentDetailPage({ params }: { params: Promise
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Edit deadline</CardTitle>
+              <CardTitle>Edit assessment</CardTitle>
+              <CardDescription>Correct the title or module, or move the deadline. Late flags on work already turned in do not change.</CardDescription>
             </CardHeader>
             <CardContent>
-              <EditDeadlineForm assessmentId={assessment.id} currentDeadline={assessment.deadline.toISOString()} />
+              <EditAssessmentForm
+                assessmentId={assessment.id}
+                currentTitle={assessment.title}
+                currentModule={assessment.module}
+                currentDeadline={assessment.deadline.toISOString()}
+              />
             </CardContent>
           </Card>
 

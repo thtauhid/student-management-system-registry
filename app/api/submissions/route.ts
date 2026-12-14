@@ -37,10 +37,21 @@ export async function POST(request: Request) {
   const auth = await requireStudent();
   if ("response" in auth) return auth.response;
 
+  const maxMb = Number.parseInt(process.env.MAX_UPLOAD_MB ?? "10", 10) || 10;
+
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
+    // Past the platform's own body limit the body is truncated and parsing
+    // throws before we can report the real problem. The platform caps the
+    // declared length at ~10 MB (decimal), so anything at/over that in this
+    // failure path means oversized — a malformed body under the cap keeps
+    // the generic message below.
+    const declaredLength = Number(request.headers.get("content-length") ?? 0);
+    if (declaredLength >= maxMb * 1000 * 1000) {
+      return errorResponse(`File exceeds the ${maxMb} MB limit`, 400);
+    }
     return errorResponse("Expected a multipart form upload", 400);
   }
 
@@ -55,7 +66,6 @@ export async function POST(request: Request) {
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
     return errorResponse("Only PDF or DOCX files are accepted", 400);
   }
-  const maxMb = Number.parseInt(process.env.MAX_UPLOAD_MB ?? "10", 10) || 10;
   if (file.size > maxMb * 1024 * 1024) {
     return errorResponse(`File exceeds the ${maxMb} MB limit`, 400);
   }

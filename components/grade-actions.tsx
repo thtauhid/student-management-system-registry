@@ -24,11 +24,14 @@ export function GradeSaveForm({
   studentId,
   studentName,
   initialScore,
+  showClassificationPreview = true,
 }: {
   assessmentId: string;
   studentId: string;
   studentName: string;
   initialScore: number | null;
+  /** Set false where a Classification column already shows it (Results page). */
+  showClassificationPreview?: boolean;
 }) {
   const router = useRouter();
   const [score, setScore] = useState(initialScore === null ? "" : String(initialScore));
@@ -73,7 +76,7 @@ export function GradeSaveForm({
         placeholder="0–100"
         aria-invalid={score !== "" && preview === null ? true : undefined}
       />
-      {preview && <Badge variant="secondary">{preview}</Badge>}
+      {preview && showClassificationPreview && <Badge variant="secondary">{preview}</Badge>}
       <Button type="submit" size="sm" disabled={busy || preview === null}>
         {busy ? "Saving…" : initialScore === null ? "Save grade" : "Update"}
       </Button>

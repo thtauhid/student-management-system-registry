@@ -111,14 +111,14 @@ export default async function DashboardPage() {
               <TableBody>
                 {overdueRows.map(({ student, info }) => (
                   <TableRow key={student.id}>
-                    <TableCell>
+                    <TableCell className="whitespace-normal">
                       <Link href={`/students/${student.id}`} className="font-medium hover:underline">{student.fullName}</Link>
                       <span className="block font-mono text-xs text-muted-foreground">{student.studentId}</span>
                     </TableCell>
-                    <TableCell className="text-right font-semibold tabular-nums">{formatMoney(info.balance)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{info.daysOverdue} days</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">{agingBucket(info.daysOverdue)} · Overdue</Badge>
+                    <TableCell className="whitespace-normal text-right font-semibold tabular-nums">{formatMoney(info.balance)}</TableCell>
+                    <TableCell className="whitespace-normal text-right tabular-nums">{info.daysOverdue} days</TableCell>
+                    <TableCell className="whitespace-normal">
+                      <Badge variant="outline" className="whitespace-normal border-red-200 bg-red-50 text-red-700">{agingBucket(info.daysOverdue)} · Overdue</Badge>
                     </TableCell>
                   </TableRow>
                 ))}

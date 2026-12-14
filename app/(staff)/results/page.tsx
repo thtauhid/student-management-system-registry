@@ -90,12 +90,14 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
             <>
               <Alert>
                 <AlertTitle>Bulk publish</AlertTitle>
-                <AlertDescription className="space-y-3">
-                  <span>
-                    Publishing sets every entered grade on this assessment to Published. You can still withhold
-                    individual students afterwards — their marksheet updates immediately.
-                  </span>
-                  <BulkPublishButton assessmentId={selected.id} unpublishedCount={unpublishedCount} />
+                <AlertDescription>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="max-w-2xl">
+                      Publishing sets every entered grade on this assessment to Published. You can still withhold
+                      individual students afterwards — their marksheet updates immediately.
+                    </span>
+                    <BulkPublishButton assessmentId={selected.id} unpublishedCount={unpublishedCount} />
+                  </div>
                 </AlertDescription>
               </Alert>
 
@@ -146,6 +148,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
                                 studentId={sub.studentId}
                                 studentName={sub.student.fullName}
                                 initialScore={grade?.score ?? null}
+                                showClassificationPreview={false}
                               />
                             </TableCell>
                             <TableCell>{grade ? classificationBadge(grade.score) : <span className="text-muted-foreground">—</span>}</TableCell>

@@ -8,6 +8,7 @@ import { classify } from "@/lib/classify";
 import { StatusBadge } from "@/components/status-badge";
 import { StatusChangeForm } from "@/components/status-change-form";
 import { LoginAdminForm } from "@/components/login-admin-form";
+import { AssignFeeForm, RecordPaymentForm } from "@/components/fee-forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -230,6 +231,28 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
                   style={{ width: `${info.charged.greaterThan(0) ? Math.min(100, info.paid.dividedBy(info.charged).times(100).toNumber()) : 0}%` }}
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          <Card id="assign-fee">
+            <CardHeader>
+              <CardTitle>Assign fee</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <AssignFeeForm
+                presetStudentId={student.id}
+                defaultAmount={student.programme.defaultFee.toString()}
+                defaultDescription={`${student.programme.name} ${student.academicYear} tuition`}
+              />
+            </CardContent>
+          </Card>
+
+          <Card id="record-payment">
+            <CardHeader>
+              <CardTitle>Record payment</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <RecordPaymentForm presetStudentId={student.id} />
             </CardContent>
           </Card>
 

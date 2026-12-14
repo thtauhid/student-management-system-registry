@@ -126,4 +126,22 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind v4 preflight sets buttons to cursor: default. Anything that
+     responds to a click should show the pointer; disabled controls should
+     say so with not-allowed (where pointer events are enabled). */
+  button,
+  [role="button"],
+  [role="switch"],
+  [role="tab"],
+  select,
+  summary,
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
 }

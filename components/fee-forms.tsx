@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { isoDatePlusDays, isoToday } from "@/lib/time";
 
 export interface StudentOption {
   id: string;
@@ -90,7 +91,7 @@ export function AssignFeeForm({
       </div>
       <div className="space-y-2">
         <Label htmlFor="assign-due">Due date</Label>
-        <Input id="assign-due" name="dueDate" type="date" required defaultValue={new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)} />
+        <Input id="assign-due" name="dueDate" type="date" required defaultValue={isoDatePlusDays(30)} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="assign-description">Description</Label>
@@ -148,7 +149,7 @@ export function RecordPaymentForm({
       </div>
       <div className="space-y-2">
         <Label htmlFor="payment-date">Payment date</Label>
-        <Input id="payment-date" name="paidAt" type="date" defaultValue={new Date().toISOString().slice(0, 10)} />
+        <Input id="payment-date" name="paidAt" type="date" defaultValue={isoToday()} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="payment-reference">Reference number</Label>

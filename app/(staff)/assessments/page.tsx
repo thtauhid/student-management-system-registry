@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { currentTime } from "@/lib/time";
 import { formatDateTime } from "@/lib/format";
 import { CreateAssessmentForm } from "@/components/assessment-form";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +19,7 @@ export default async function AssessmentsPage() {
     }),
     db.student.count(),
   ]);
-  const now = Date.now();
+  const now = currentTime().getTime();
 
   return (
     <div className="space-y-6">

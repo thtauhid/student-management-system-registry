@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
 import { errorResponse, requireStaff } from "@/lib/api";
 import { getStudentDetail } from "@/lib/queries";
 

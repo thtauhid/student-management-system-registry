@@ -13,20 +13,22 @@ export const metadata: Metadata = { title: "Fees & Payments — Registry" };
 
 export default async function FeesPage() {
   const students = await listStudents();
-  const zero = new Prisma.Decimal(0);
-  let totalCharged = zero;
-  let totalPaid = zero;
-  let totalOutstanding = zero;
-  let totalOverdue = zero;
-
-  const rows = students.map((student) => {
-    const info = balanceInfoFor(student);
-    totalCharged = totalCharged.plus(info.charged);
-    totalPaid = totalPaid.plus(info.paid);
-    if (info.balance.greaterThan(0)) totalOutstanding = totalOutstanding.plus(info.balance);
-    if (info.overdue) totalOverdue = totalOverdue.plus(info.balance);
-    return { student, info };
-  });
+  const rows = students.map((student) => ({ student, info: balanceInfoFor(student) }));
+  const totals = rows.reduce(
+    (acc, { info }) => ({
+      charged: acc.charged.plus(info.charged),
+      paid: acc.paid.plus(info.paid),
+      outstanding: info.balance.greaterThan(0) ? acc.outstanding.plus(info.balance) : acc.outstanding,
+      overdue: info.overdue ? acc.overdue.plus(info.balance) : acc.overdue,
+    }),
+    {
+      charged: new Prisma.Decimal(0),
+      paid: new Prisma.Decimal(0),
+      outstanding: new Prisma.Decimal(0),
+      overdue: new Prisma.Decimal(0),
+    },
+  );
+  const { charged: totalCharged, paid: totalPaid, outstanding: totalOutstanding, overdue: totalOverdue } = totals;
 
   const studentOptions = students.map((s) => ({ id: s.id, studentId: s.studentId, fullName: s.fullName }));
 

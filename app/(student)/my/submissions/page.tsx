@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { currentTime } from "@/lib/time";
 import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Classwork — My Space" };
@@ -39,7 +40,7 @@ export default async function ClassworkListPage() {
           {assessments.map((a) => {
             const sub = a.submissions[0];
             const latest = sub?.versions[0];
-            const passed = a.deadline.getTime() < Date.now();
+            const passed = a.deadline.getTime() < currentTime().getTime();
             return (
               <Link
                 key={a.id}

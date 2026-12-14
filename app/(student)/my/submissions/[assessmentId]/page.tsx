@@ -5,6 +5,7 @@ import { Clock } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { currentTime } from "@/lib/time";
 import { SubmissionWorkCard, type SubmissionInfo } from "@/components/submission-work-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,7 +46,7 @@ export default async function AssignmentDetailPage({ params }: { params: Promise
       }
     : null;
 
-  const deadlinePassed = assessment.deadline.getTime() < Date.now();
+  const deadlinePassed = assessment.deadline.getTime() < currentTime().getTime();
 
   return (
     <div className="space-y-6">

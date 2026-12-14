@@ -80,7 +80,12 @@ export default async function FeesPage({
   );
   const { charged: totalCharged, paid: totalPaid, outstanding: totalOutstanding, overdue: totalOverdue } = totals;
 
-  const studentOptions = allStudents.map((s) => ({ id: s.id, studentId: s.studentId, fullName: s.fullName }));
+  const studentOptions = allStudents.map((s) => ({
+    id: s.id,
+    studentId: s.studentId,
+    fullName: s.fullName,
+    defaultFee: s.programme.defaultFee.toString(),
+  }));
   const bulkProgrammes = programmes.map((p) => ({
     id: p.id,
     code: p.code,

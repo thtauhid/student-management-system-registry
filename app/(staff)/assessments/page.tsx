@@ -57,7 +57,7 @@ export default async function AssessmentsPage() {
                   const pct = totalStudents ? Math.min(100, Math.round((a._count.submissions / totalStudents) * 100)) : 0;
                   return (
                     <TableRow key={a.id}>
-                      <TableCell>
+                      <TableCell className="whitespace-normal">
                         <span className="font-medium">{a.title}</span>
                         <span className="block text-xs text-muted-foreground">{a.module}</span>
                       </TableCell>

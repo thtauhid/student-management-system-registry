@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isValidCalendarDate } from "@/lib/dates";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { errorResponse, parseBody, requireStaff } from "@/lib/api";
@@ -8,7 +9,7 @@ import { logAudit } from "@/lib/audit";
 const createPaymentSchema = z.object({
   studentId: z.string().min(1),
   amount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Amount must be a positive amount"),
-  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isValidCalendarDate, "Payment date is not a real calendar date").optional(),
   reference: z.string().trim().min(1).max(60),
   method: z.string().trim().max(40).optional(),
   feeChargeId: z.string().optional(),

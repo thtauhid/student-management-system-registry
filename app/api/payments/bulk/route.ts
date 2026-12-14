@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isValidCalendarDate } from "@/lib/dates";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { errorResponse, parseBody, requireStaff } from "@/lib/api";
@@ -11,7 +12,7 @@ const bulkPaymentSchema = z.object({
   academicYear: z.number().int().min(2000).max(2100),
   audience: z.enum(["enrolled", "enrolled_deferred"]),
   amount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Amount must be a positive amount"),
-  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Payment date must be YYYY-MM-DD").optional(),
+  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Payment date must be YYYY-MM-DD").refine(isValidCalendarDate, "Payment date is not a real calendar date").optional(),
   method: z.string().trim().max(40).optional(),
   referenceBase: z
     .string()

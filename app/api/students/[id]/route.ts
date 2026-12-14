@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isValidCalendarDate } from "@/lib/dates";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { errorResponse, parseBody, requireStaff } from "@/lib/api";
@@ -24,7 +25,7 @@ const updateStudentSchema = z
   .object({
     fullName: z.string().trim().min(2).max(120).optional(),
     email: z.string().trim().toLowerCase().email().optional(),
-    dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be YYYY-MM-DD").optional(),
+    dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be YYYY-MM-DD").refine(isValidCalendarDate, "Date of birth is not a real calendar date").optional(),
     programmeId: z.string().min(1).optional(),
     academicYear: z.number().int().min(2000).max(2100).optional(),
   })

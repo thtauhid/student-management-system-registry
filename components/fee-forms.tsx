@@ -18,14 +18,16 @@ export interface StudentOption {
   id: string;
   studentId: string;
   fullName: string;
+  /** Programme default fee — used to prefill the assign-fee amount. */
+  defaultFee?: string;
 }
 
-function StudentSelect({ id, students, presetStudentId }: { id: string; students?: StudentOption[]; presetStudentId?: string }) {
+function StudentSelect({ id, students, presetStudentId, onStudentChange }: { id: string; students?: StudentOption[]; presetStudentId?: string; onStudentChange?: (studentId: string) => void }) {
   if (presetStudentId) return <input type="hidden" name="studentId" value={presetStudentId} />;
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>Student</Label>
-      <Select name="studentId" required>
+      <Select name="studentId" required onValueChange={onStudentChange}>
         <SelectTrigger id={id}>
           <SelectValue placeholder="Choose a student" />
         </SelectTrigger>
@@ -55,6 +57,7 @@ export function AssignFeeForm({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [amount, setAmount] = useState(defaultAmount ?? "");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,10 +86,18 @@ export function AssignFeeForm({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-      <StudentSelect id="assign-student" students={students} presetStudentId={presetStudentId} />
+      <StudentSelect
+        id="assign-student"
+        students={students}
+        presetStudentId={presetStudentId}
+        onStudentChange={(studentId) => {
+          const selected = students?.find((s) => s.id === studentId);
+          if (selected?.defaultFee) setAmount(selected.defaultFee);
+        }}
+      />
       <div className="space-y-2">
         <Label htmlFor="assign-amount">Amount (£)</Label>
-        <Input id="assign-amount" name="amount" required inputMode="decimal" defaultValue={defaultAmount} placeholder="9250.00" />
+        <Input id="assign-amount" name="amount" required inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="9250.00" />
         <p className="text-xs text-muted-foreground">Defaults to the programme fee. One fee of the same description per student per year — duplicates are rejected.</p>
       </div>
       <div className="space-y-2">

@@ -46,7 +46,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {info.overdue && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
@@ -161,7 +161,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
                           <Link href={`/submissions/${sub.id}`} className="text-primary hover:underline">{sub.assessment.title}</Link>
                           <span className="block text-xs text-muted-foreground">{sub.assessment.module}</span>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="whitespace-normal">
                           {latest ? (
                             <>
                               {latest.fileName} · {formatDateTime(latest.submittedAt)}{" "}

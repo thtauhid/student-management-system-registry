@@ -11,12 +11,16 @@ export const metadata: Metadata = { title: "Audit Log — Registry" };
 
 const ACTIONS = [
   "STUDENT_CREATED",
+  "STUDENT_UPDATED",
   "LOGIN_CREATED",
   "PASSWORD_RESET",
   "STATUS_CHANGED",
   "PROGRAMME_CREATED",
+  "PROGRAMME_UPDATED",
   "FEE_ASSIGNED",
+  "FEE_BULK_ASSIGNED",
   "PAYMENT_RECORDED",
+  "PAYMENT_BULK_RECORDED",
   "ASSESSMENT_CREATED",
   "ASSESSMENT_UPDATED",
   "SUBMISSION_UPLOADED",
@@ -30,12 +34,16 @@ const ACTIONS = [
 
 const ACTION_LABELS: Record<string, string> = {
   STUDENT_CREATED: "Student created",
+  STUDENT_UPDATED: "Student record updated",
   LOGIN_CREATED: "Login created",
   PASSWORD_RESET: "Password reset",
   STATUS_CHANGED: "Status changed",
   PROGRAMME_CREATED: "Programme created",
+  PROGRAMME_UPDATED: "Programme updated",
   FEE_ASSIGNED: "Fee assigned",
+  FEE_BULK_ASSIGNED: "Fees bulk-assigned",
   PAYMENT_RECORDED: "Payment recorded",
+  PAYMENT_BULK_RECORDED: "Payments bulk-recorded",
   ASSESSMENT_CREATED: "Assessment created",
   ASSESSMENT_UPDATED: "Assessment updated",
   SUBMISSION_UPLOADED: "Submission uploaded",
@@ -109,7 +117,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                     <span className="block text-xs text-muted-foreground">{entry.actorRole === "STUDENT" ? "Student" : entry.actorRole === "STAFF" ? "Staff" : "System"}</span>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{ACTION_LABELS[entry.action] ?? entry.action}</TableCell>
-                  <TableCell>{entry.summary}</TableCell>
+                  <TableCell className="whitespace-normal">{entry.summary}</TableCell>
                 </TableRow>
               ))}
               {entries.length === 0 && (

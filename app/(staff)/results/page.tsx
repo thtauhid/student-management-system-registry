@@ -67,14 +67,14 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
         <>
           <Card>
             <CardContent className="flex flex-wrap items-end gap-3 pt-6">
-              <form method="get" action="/results" className="flex flex-wrap items-end gap-3">
-                <div className="space-y-1.5">
+              <form method="get" action="/results" className="flex min-w-0 flex-wrap items-end gap-3">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="assessmentId">Assessment</Label>
                   <select
                     id="assessmentId"
                     name="assessmentId"
                     defaultValue={selected?.id}
-                    className="h-9 rounded-md border bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="h-9 max-w-full rounded-md border bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {assessments.map((a) => (
                       <option key={a.id} value={a.id}>{a.module} — {a.title}</option>

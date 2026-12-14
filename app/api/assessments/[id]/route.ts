@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isValidCalendarDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { errorResponse, parseBody, requireStaff } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
@@ -8,7 +9,7 @@ const patchAssessmentSchema = z
   .object({
     title: z.string().trim().min(3).max(160).optional(),
     module: z.string().trim().min(2).max(120).optional(),
-    deadline: z.string().min(16).optional(),
+    deadline: z.string().min(16).refine(isValidCalendarDate, "Deadline is not a real calendar date").optional(),
   })
   .refine((v) => v.title !== undefined || v.module !== undefined || v.deadline !== undefined, {
     message: "Nothing to update",

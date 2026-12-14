@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { isValidCalendarDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { errorResponse, parseBody, requireStaff } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
@@ -7,7 +8,7 @@ import { logAudit } from "@/lib/audit";
 const createAssessmentSchema = z.object({
   title: z.string().trim().min(3).max(160),
   module: z.string().trim().min(2).max(120),
-  deadline: z.string().min(16),
+  deadline: z.string().min(16).refine(isValidCalendarDate, "Deadline is not a real calendar date"),
 });
 
 function parseDeadline(value: string): Date | null {

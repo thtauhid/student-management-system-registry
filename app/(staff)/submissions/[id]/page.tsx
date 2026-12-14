@@ -72,7 +72,7 @@ export default async function SubmissionDetailPage({ params }: { params: Promise
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Submitted files</CardTitle>

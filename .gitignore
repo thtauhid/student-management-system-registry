@@ -11,6 +11,10 @@ out/
 # uploaded submission files (live in UPLOAD_DIR, never in git)
 uploads/
 
+# UI prototype (HTML/CSS mockups) — lives only on this machine until approved;
+# never committed. Rebuilt properly in Next.js after approval.
+ui-prototype/
+
 # local tooling / OS
 *.log
 .DS_Store

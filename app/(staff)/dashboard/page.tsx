@@ -118,7 +118,15 @@ export default async function DashboardPage() {
                     <TableCell className="whitespace-normal text-right font-semibold tabular-nums">{formatMoney(info.balance)}</TableCell>
                     <TableCell className="whitespace-normal text-right tabular-nums">{info.daysOverdue} days</TableCell>
                     <TableCell className="whitespace-normal">
-                      <Badge variant="outline" className="whitespace-normal border-red-200 bg-red-50 text-red-700">{agingBucket(info.daysOverdue)} · Overdue</Badge>
+                      <span className="inline-flex items-center gap-1.5 whitespace-normal text-sm font-medium text-slate-700">
+                        <span
+                          aria-hidden
+                          className={`h-2 w-2 flex-none rounded-full ${
+                            info.daysOverdue > 60 ? "bg-red-600" : info.daysOverdue > 30 ? "bg-orange-500" : "bg-amber-500"
+                          }`}
+                        />
+                        {agingBucket(info.daysOverdue)}
+                      </span>
                     </TableCell>
                   </TableRow>
                 ))}

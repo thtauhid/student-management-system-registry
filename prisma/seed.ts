@@ -134,6 +134,8 @@ async function main() {
         academicYear: fee.year,
         amount: fee.amount,
         dueDate: daysFromNow(fee.dueInDays),
+        // Fees were assigned ~100 days before their due date (keeps demo statements chronological).
+        createdAt: daysFromNow(fee.dueInDays - 100),
         description: fee.desc,
       },
     });

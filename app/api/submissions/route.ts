@@ -1,0 +1,101 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { errorResponse, requireStudent } from "@/lib/api";
+import { ALLOWED_MIME_TYPES, saveUpload } from "@/lib/storage";
+import { logAudit } from "@/lib/audit";
+
+/** The signed-in student's submissions (staff use /api/assessments/[id]). */
+export async function GET() {
+  const auth = await requireStudent();
+  if ("response" in auth) return auth.response;
+
+  const submissions = await db.submission.findMany({
+    where: { studentId: auth.studentId },
+    include: {
+      assessment: true,
+      versions: { orderBy: { submittedAt: "desc" } },
+      grade: true,
+    },
+    orderBy: { updatedAt: "desc" },
+  });
+
+  // Students only ever receive grades that have been published.
+  return NextResponse.json({
+    submissions: submissions.map((s) => ({
+      ...s,
+      grade: s.grade?.published ? s.grade : null,
+    })),
+  });
+}
+
+export async function POST(request: Request) {
+  const auth = await requireStudent();
+  if ("response" in auth) return auth.response;
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return errorResponse("Expected a multipart form upload", 400);
+  }
+
+  const assessmentId = form.get("assessmentId")?.toString();
+  const file = form.get("file");
+  if (!assessmentId) return errorResponse("assessmentId is required", 400);
+  if (!(file instanceof File)) return errorResponse("A file is required", 400);
+
+  const assessment = await db.assessment.findUnique({ where: { id: assessmentId } });
+  if (!assessment) return errorResponse("Assessment not found", 404);
+
+  if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    return errorResponse("Only PDF or DOCX files are accepted", 400);
+  }
+  const maxMb = Number.parseInt(process.env.MAX_UPLOAD_MB ?? "10", 10) || 10;
+  if (file.size > maxMb * 1024 * 1024) {
+    return errorResponse(`File exceeds the ${maxMb} MB limit`, 400);
+  }
+  if (file.size === 0) return errorResponse("File is empty", 400);
+
+  const { storageName } = await saveUpload(file);
+  const now = new Date();
+  const isLate = now.getTime() > assessment.deadline.getTime();
+
+  const existing = await db.submission.findUnique({
+    where: { assessmentId_studentId: { assessmentId, studentId: auth.studentId! } },
+    include: { grade: true },
+  });
+  if (existing?.grade) {
+    return errorResponse("This work has already been graded and can no longer be changed", 409);
+  }
+
+  const submission = await db.$transaction(async (tx) => {
+    const sub = existing
+      ? await tx.submission.update({ where: { id: existing.id }, data: { updatedAt: now } })
+      : await tx.submission.create({
+          data: { assessmentId, studentId: auth.studentId!, firstSubmittedAt: now, updatedAt: now },
+        });
+    const version = await tx.submissionVersion.create({
+      data: {
+        submissionId: sub.id,
+        fileName: file.name,
+        storagePath: storageName,
+        mimeType: file.type,
+        fileSize: file.size,
+        submittedAt: now,
+        isLate,
+      },
+    });
+    return { ...sub, latestVersion: version, versionCount: existing ? undefined : 1 };
+  });
+
+  const versionCount = await db.submissionVersion.count({ where: { submissionId: submission.id } });
+  await logAudit(
+    auth.user,
+    "SUBMISSION_UPLOADED",
+    "Submission",
+    submission.id,
+    `${auth.user.name ?? auth.user.email} submitted ${file.name} for ${assessment.module} ${assessment.title} (${isLate ? "late" : "on time"}, version ${versionCount})`,
+  );
+
+  return NextResponse.json({ submission: { ...submission, versionCount } }, { status: existing ? 200 : 201 });
+}

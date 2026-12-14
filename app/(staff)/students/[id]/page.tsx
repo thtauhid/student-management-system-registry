@@ -149,6 +149,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
                     <TableHead>Assessment</TableHead>
                     <TableHead>Latest submission</TableHead>
                     <TableHead>Grade</TableHead>
+                    <TableHead className="text-right">View</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -156,7 +157,10 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
                     const latest = sub.versions[0];
                     return (
                       <TableRow key={sub.id}>
-                        <TableCell className="font-medium">{sub.assessment.title}<span className="block text-xs text-muted-foreground">{sub.assessment.module}</span></TableCell>
+                        <TableCell className="font-medium">
+                          <Link href={`/submissions/${sub.id}`} className="text-primary hover:underline">{sub.assessment.title}</Link>
+                          <span className="block text-xs text-muted-foreground">{sub.assessment.module}</span>
+                        </TableCell>
                         <TableCell>
                           {latest ? (
                             <>
@@ -184,12 +188,17 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
                             <span className="text-muted-foreground">Not graded yet</span>
                           )}
                         </TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="sm" asChild>
+                            <Link href={`/submissions/${sub.id}`} aria-label={`View submission from ${student.fullName} for ${sub.assessment.title}`}>View</Link>
+                          </Button>
+                        </TableCell>
                       </TableRow>
                     );
                   })}
                   {student.submissions.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={3} className="py-8 text-center text-muted-foreground">No submissions yet.</TableCell>
+                      <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">No submissions yet.</TableCell>
                     </TableRow>
                   )}
                 </TableBody>

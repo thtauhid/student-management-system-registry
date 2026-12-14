@@ -91,7 +91,7 @@ export default async function AssessmentDetailPage({ params }: { params: Promise
                     return (
                       <TableRow key={sub.id}>
                         <TableCell>
-                          <span className="font-medium">{sub.student.fullName}</span>
+                          <Link href={`/submissions/${sub.id}`} className="font-medium text-primary hover:underline">{sub.student.fullName}</Link>
                           <span className="block font-mono text-xs text-muted-foreground">{sub.student.studentId}</span>
                         </TableCell>
                         <TableCell>

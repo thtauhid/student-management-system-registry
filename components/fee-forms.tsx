@@ -117,6 +117,7 @@ export function RecordPaymentForm({
     event.preventDefault();
     setError(null);
     setBusy(true);
+    const formEl = event.currentTarget;
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/payments", {
       method: "POST",
@@ -135,7 +136,7 @@ export function RecordPaymentForm({
       setError(typeof data?.error === "string" ? data.error : "Could not record payment.");
       return;
     }
-    event.currentTarget.reset();
+    formEl.reset();
     router.refresh();
   }
 

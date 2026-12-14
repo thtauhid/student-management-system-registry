@@ -15,6 +15,7 @@ export function CreateAssessmentForm() {
     event.preventDefault();
     setError(null);
     setBusy(true);
+    const formEl = event.currentTarget;
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/assessments", {
       method: "POST",
@@ -31,7 +32,7 @@ export function CreateAssessmentForm() {
       setError(typeof data?.error === "string" ? data.error : "Could not create assessment.");
       return;
     }
-    event.currentTarget.reset();
+    formEl.reset();
     router.refresh();
   }
 

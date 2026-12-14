@@ -15,6 +15,7 @@ export function ProgrammeForm() {
     event.preventDefault();
     setError(null);
     setBusy(true);
+    const formEl = event.currentTarget;
     const form = new FormData(event.currentTarget);
     const duration = form.get("durationYears")?.toString();
     const response = await fetch("/api/programmes", {
@@ -33,7 +34,7 @@ export function ProgrammeForm() {
       setError(typeof data?.error === "string" ? data.error : "Could not create programme.");
       return;
     }
-    event.currentTarget.reset();
+    formEl.reset();
     router.refresh();
   }
 

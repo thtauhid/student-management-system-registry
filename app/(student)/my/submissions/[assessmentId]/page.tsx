@@ -15,20 +15,21 @@ export const metadata: Metadata = { title: "Assignment — My Space" };
 export default async function AssignmentDetailPage({ params }: { params: Promise<{ assessmentId: string }> }) {
   const { assessmentId } = await params;
   const session = await getSession();
-  const studentId = session?.studentId ?? "";
+  if (!session?.studentId) notFound();
+  const studentId = session.studentId;
 
-  const assessment = await db.assessment.findUnique({ where: { id: assessmentId } });
+  // Independent queries — parallel instead of a waterfall.
+  const [assessment, submissionRow] = await Promise.all([
+    db.assessment.findUnique({ where: { id: assessmentId } }),
+    db.submission.findUnique({
+      where: { assessmentId_studentId: { assessmentId, studentId } },
+      include: {
+        versions: { orderBy: { submittedAt: "desc" } },
+        grade: true,
+      },
+    }),
+  ]);
   if (!assessment) notFound();
-
-  const submissionRow = studentId
-    ? await db.submission.findUnique({
-        where: { assessmentId_studentId: { assessmentId, studentId } },
-        include: {
-          versions: { orderBy: { submittedAt: "desc" } },
-          grade: true,
-        },
-      })
-    : null;
 
   const submission: SubmissionInfo | null = submissionRow
     ? {

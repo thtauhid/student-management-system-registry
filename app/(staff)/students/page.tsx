@@ -52,7 +52,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
                 id="programme"
                 name="programme"
                 defaultValue={params.programme ?? ""}
-                className="h-9 rounded-md border bg-background px-2 text-sm"
+                className="h-9 rounded-md border bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <option value="">All programmes</option>
                 {programmes.map((p) => (
@@ -66,7 +66,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
                 id="status"
                 name="status"
                 defaultValue={params.status ?? ""}
-                className="h-9 rounded-md border bg-background px-2 text-sm"
+                className="h-9 rounded-md border bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <option value="">All statuses</option>
                 {STATUSES.map((s) => (

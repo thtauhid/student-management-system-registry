@@ -74,7 +74,9 @@ export async function POST(request: Request) {
 
   const passwordHash = createLogin ? await hashPassword(initialPassword!) : null;
 
-  const student = await db.$transaction(async (tx) => {
+  let student;
+  try {
+    student = await db.$transaction(async (tx) => {
     // Atomic per-year counter → unique sequential Student IDs even under
     // concurrent enrolments (see PLAN.md §4).
     const counter = await tx.studentIdCounter.upsert({
@@ -117,8 +119,15 @@ export async function POST(request: Request) {
         },
       });
     }
-    return created;
-  });
+      return created;
+    });
+  } catch (error) {
+    // Unique race lost between the pre-checks and the insert → clean 409, not 500.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return errorResponse("A student or login account with this email already exists", 409);
+    }
+    throw error;
+  }
 
   await logAudit(
     auth.user,

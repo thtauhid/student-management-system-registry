@@ -29,7 +29,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/submissions/
   if (!(await uploadExists(version.storagePath))) return errorResponse("Stored file is missing", 404);
 
   const buffer = await readUpload(version.storagePath);
-  const safeName = version.fileName.replace(/["\r\n]/g, "_");
+  // Header-safe filename: strip quotes, backslashes, controls, and non-Latin-1.
+  const safeName = version.fileName.replace(/["\\\u0000-\u001f\u007f-\uffff]/g, "_");
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": version.mimeType,

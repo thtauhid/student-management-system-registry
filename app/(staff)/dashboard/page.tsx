@@ -54,7 +54,8 @@ export default async function DashboardPage() {
           </p>
         </div>
         <Button variant="outline" asChild>
-          <Link href="/api/exports/students">Export students CSV</Link>
+          {/* Plain <a>: route handlers/downloads must not be prefetched via <Link>. */}
+          <a href="/api/exports/students">Export students CSV</a>
         </Button>
       </div>
 

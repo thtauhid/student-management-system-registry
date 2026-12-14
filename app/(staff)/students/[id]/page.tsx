@@ -35,7 +35,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild>
-            <Link href={`/api/exports/students/${student.id}/statement`}>Export statement CSV</Link>
+            <a href={`/api/exports/students/${student.id}/statement`}>Export statement CSV</a>
           </Button>
           <Button asChild>
             <Link href="#record-payment">Record payment</Link>

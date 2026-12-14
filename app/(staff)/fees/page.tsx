@@ -41,7 +41,7 @@ export default async function FeesPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild>
-            <Link href="/api/exports/payments">Export payments CSV</Link>
+            <a href="/api/exports/payments">Export payments CSV</a>
           </Button>
           <Button asChild>
             <Link href="#record-payment">Record payment</Link>

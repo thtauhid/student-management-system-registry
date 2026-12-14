@@ -44,7 +44,9 @@ export function StatusChangeForm({ studentId, currentStatus }: { studentId: stri
       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
       <div className="space-y-2">
         <Label htmlFor="toStatus">Change enrolment status</Label>
-        <Select name="toStatus" required defaultValue={STATUSES.find((s) => s !== currentStatus)}>
+        {/* key remounts the uncontrolled Select when currentStatus changes
+            (e.g. after router.refresh()), so its value cannot go stale. */}
+        <Select key={currentStatus} name="toStatus" required defaultValue={STATUSES.find((s) => s !== currentStatus)}>
           <SelectTrigger id="toStatus">
             <SelectValue />
           </SelectTrigger>

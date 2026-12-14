@@ -77,7 +77,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <form method="get" action="/audit" className="flex flex-wrap items-end gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="action">Action</Label>
-              <select id="action" name="action" defaultValue={params.action ?? ""} className="h-9 rounded-md border bg-background px-2 text-sm">
+              <select id="action" name="action" defaultValue={params.action ?? ""} className="h-9 rounded-md border bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
                 <option value="">All actions</option>
                 {ACTIONS.map((a) => (
                   <option key={a} value={a}>{ACTION_LABELS[a]}</option>

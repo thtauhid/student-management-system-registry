@@ -47,7 +47,7 @@ export default async function AssessmentDetailPage({ params }: { params: Promise
           </p>
         </div>
         <Button variant="outline" asChild>
-          <Link href="/api/exports/submissions">Export submissions CSV</Link>
+          <a href="/api/exports/submissions">Export submissions CSV</a>
         </Button>
       </div>
 

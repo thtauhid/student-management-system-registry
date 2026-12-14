@@ -19,10 +19,15 @@ export async function GET() {
     orderBy: { updatedAt: "desc" },
   });
 
-  // Students only ever receive grades that have been published.
+  // Students only ever receive grades that have been published, and never
+  // server-side storage paths (data-security guide: minimal DTOs).
   return NextResponse.json({
     submissions: submissions.map((s) => ({
       ...s,
+      versions: s.versions.map(({ storagePath, ...version }) => {
+        void storagePath;
+        return version;
+      }),
       grade: s.grade?.published ? s.grade : null,
     })),
   });
@@ -56,10 +61,8 @@ export async function POST(request: Request) {
   }
   if (file.size === 0) return errorResponse("File is empty", 400);
 
-  const { storageName } = await saveUpload(file);
-  const now = new Date();
-  const isLate = now.getTime() > assessment.deadline.getTime();
-
+  // Validate BEFORE the side effect (saveUpload): a graded submission must
+  // be rejected without writing an orphaned file to disk.
   const existing = await db.submission.findUnique({
     where: { assessmentId_studentId: { assessmentId, studentId: auth.studentId! } },
     include: { grade: true },
@@ -67,6 +70,10 @@ export async function POST(request: Request) {
   if (existing?.grade) {
     return errorResponse("This work has already been graded and can no longer be changed", 409);
   }
+
+  const { storageName } = await saveUpload(file);
+  const now = new Date();
+  const isLate = now.getTime() > assessment.deadline.getTime();
 
   const submission = await db.$transaction(async (tx) => {
     const sub = existing
@@ -97,5 +104,8 @@ export async function POST(request: Request) {
     `${auth.user.name ?? auth.user.email} submitted ${file.name} for ${assessment.module} ${assessment.title} (${isLate ? "late" : "on time"}, version ${versionCount})`,
   );
 
-  return NextResponse.json({ submission: { ...submission, versionCount } }, { status: existing ? 200 : 201 });
+  // Never expose the server-side storage path, even to the owning student.
+  const { storagePath, ...latestVersion } = submission.latestVersion;
+  void storagePath;
+  return NextResponse.json({ submission: { ...submission, latestVersion, versionCount } }, { status: existing ? 200 : 201 });
 }

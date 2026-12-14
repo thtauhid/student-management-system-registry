@@ -106,7 +106,7 @@ export function SubmissionWorkCard({ assessment, submission }: Props) {
     <>
       <label
         htmlFor={submission ? "replace-file" : "submission-file"}
-        className="relative mt-3 flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-center font-semibold text-slate-800 hover:border-primary hover:text-primary"
+        className="relative mt-3 flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-center font-semibold text-slate-800 hover:border-primary hover:text-primary focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/50"
       >
         <Plus className="h-5 w-5" aria-hidden />
         {label}

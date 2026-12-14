@@ -74,7 +74,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
                     id="assessmentId"
                     name="assessmentId"
                     defaultValue={selected?.id}
-                    className="h-9 rounded-md border bg-background px-2 text-sm"
+                    className="h-9 rounded-md border bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {assessments.map((a) => (
                       <option key={a.id} value={a.id}>{a.module} — {a.title}</option>
@@ -139,6 +139,9 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
                             </TableCell>
                             <TableCell>
                               <GradeSaveForm
+                                // Remount when the saved score changes so the
+                                // uncontrolled-by-prop input cannot go stale.
+                                key={`${selected.id}:${sub.studentId}:${grade?.score ?? "none"}`}
                                 assessmentId={selected.id}
                                 studentId={sub.studentId}
                                 studentName={sub.student.fullName}

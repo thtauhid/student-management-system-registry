@@ -33,21 +33,23 @@ export async function PUT(request: Request) {
   if ("response" in parsed) return parsed.response;
   const { assessmentId, studentId, score } = parsed.data;
 
-  const assessment = await db.assessment.findUnique({ where: { id: assessmentId } });
+  // Independent lookups — run in parallel instead of a waterfall
+  // (fetching-data guide: parallel data fetching with Promise.all).
+  const [assessment, student, submission, existing] = await Promise.all([
+    db.assessment.findUnique({ where: { id: assessmentId } }),
+    db.student.findUnique({ where: { id: studentId } }),
+    db.submission.findUnique({
+      where: { assessmentId_studentId: { assessmentId, studentId } },
+    }),
+    db.grade.findUnique({
+      where: { assessmentId_studentId: { assessmentId, studentId } },
+    }),
+  ]);
   if (!assessment) return errorResponse("Assessment not found", 404);
-  const student = await db.student.findUnique({ where: { id: studentId } });
   if (!student) return errorResponse("Student not found", 404);
-
-  const submission = await db.submission.findUnique({
-    where: { assessmentId_studentId: { assessmentId, studentId } },
-  });
   if (!submission) {
     return errorResponse("Student has not submitted this assessment — there is nothing to grade", 400);
   }
-
-  const existing = await db.grade.findUnique({
-    where: { assessmentId_studentId: { assessmentId, studentId } },
-  });
 
   const grade = existing
     ? await db.grade.update({

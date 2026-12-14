@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { classify } from "@/lib/classify";
@@ -23,10 +24,10 @@ function classificationBadge(score: number) {
 
 export default async function MarksheetPage() {
   const session = await getSession();
-  const studentId = session?.studentId ?? "";
+  if (!session?.studentId) notFound();
+  const studentId = session.studentId;
 
   const assessments = await db.assessment.findMany({
-    where: studentId ? {} : { id: "__none__" },
     include: {
       submissions: {
         where: { studentId },

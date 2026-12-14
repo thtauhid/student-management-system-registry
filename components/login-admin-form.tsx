@@ -21,6 +21,7 @@ export function LoginAdminForm({
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formEl = event.currentTarget;
     setError(null);
     setBusy(true);
     const form = new FormData(event.currentTarget);
@@ -38,6 +39,7 @@ export function LoginAdminForm({
       return;
     }
     setDone(true);
+    formEl.reset(); // never leave a just-set password sitting in the field
     router.refresh();
   }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
@@ -78,8 +79,14 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
   }
 }
 
-/** Resolve the current session from cookies (server-side, per route/layout). */
-export async function getSession(): Promise<SessionUser | null> {
+/**
+ * Resolve the current session from cookies (server-side, per route/layout).
+ * Wrapped in React `cache()` so layout + page calls within one render pass
+ * decrypt the JWT once (authentication guide: DAL verifySession pattern).
+ * Scoped to a single request; route handlers are outside a render pass and
+ * simply run it per call.
+ */
+export const getSession = cache(async (): Promise<SessionUser | null> => {
   const jar = await cookies();
   return verifySessionToken(jar.get(SESSION_COOKIE)?.value);
-}
+});

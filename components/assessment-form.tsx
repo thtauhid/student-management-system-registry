@@ -91,7 +91,9 @@ export function EditDeadlineForm({ assessmentId, currentDeadline }: { assessment
       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
       <div className="space-y-2">
         <Label htmlFor="edit-deadline">Submission deadline</Label>
-        <Input id="edit-deadline" name="deadline" type="datetime-local" required defaultValue={defaultValue} aria-describedby="edit-deadline-help" />
+        {/* key remounts the uncontrolled input when the saved deadline
+            changes after refresh, so defaultValue cannot go stale. */}
+        <Input key={currentDeadline} id="edit-deadline" name="deadline" type="datetime-local" required defaultValue={defaultValue} aria-describedby="edit-deadline-help" />
         <p id="edit-deadline-help" className="text-xs text-muted-foreground">
           Existing late flags are not recalculated — they were set when each file was uploaded.
         </p>

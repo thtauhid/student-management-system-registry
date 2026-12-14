@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
@@ -11,10 +12,10 @@ export const metadata: Metadata = { title: "Classwork — My Space" };
 
 export default async function ClassworkListPage() {
   const session = await getSession();
-  const studentId = session?.studentId ?? "";
+  if (!session?.studentId) notFound();
+  const studentId = session.studentId;
 
   const assessments = await db.assessment.findMany({
-    where: studentId ? {} : { id: "__none__" },
     include: {
       submissions: {
         where: { studentId },

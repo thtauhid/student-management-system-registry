@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { errorResponse, parseBody, requireStaff } from "@/lib/api";
 import { logAudit } from "@/lib/audit";
@@ -32,9 +33,18 @@ export async function POST(request: Request) {
   const existing = await db.programme.findUnique({ where: { code } });
   if (existing) return errorResponse(`Programme code ${code} already exists`, 409);
 
-  const programme = await db.programme.create({
-    data: { code, name, defaultFee, durationYears: durationYears ?? null },
-  });
+  let programme;
+  try {
+    programme = await db.programme.create({
+      data: { code, name, defaultFee, durationYears: durationYears ?? null },
+    });
+  } catch (error) {
+    // Race with the pre-check above: the unique code was taken concurrently.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return errorResponse(`Programme code ${code} already exists`, 409);
+    }
+    throw error;
+  }
   await logAudit(auth.user, "PROGRAMME_CREATED", "Programme", programme.id, `Programme ${code} (${name}) created with default fee £${defaultFee}`);
   return NextResponse.json({ programme }, { status: 201 });
 }
